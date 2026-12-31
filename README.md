@@ -36,6 +36,8 @@ Web 调试版由 GitHub Actions 自动导出并发布到 GitHub Pages：<https:/
 - [第一章剧情脚本](docs/chapter-01-script-v1.md)
 - [技术路线](docs/tech-route-v1.md)
 - [开发说明](docs/development.md)
+- [序章与第一章原型及开发计划](docs/prototype-plan-v1.md)
+- [音乐与音效设计](docs/audio-design-v1.md)
 - [概念图](docs/concept-art/)
 
 ## 数据校验
