@@ -12,6 +12,10 @@ func _ready() -> void:
 	EventBus.time_changed.connect(_on_time_changed)
 	_on_time_changed(TimeSystem.day, TimeSystem.hour, TimeSystem.minute, TimeSystem.season_name())
 	EventBus.toast_requested.emit("WASD 移动，E 交互，F 吃饭，Tab 背包，Esc 存档，F9 读档")
+	var pending := int(GameState.world_state.get("pending_load_slot", 0))
+	if pending > 0:
+		GameState.world_state.erase("pending_load_slot")
+		SaveManager.load_game(pending)
 
 func _on_time_changed(_day: int, hour: int, minute: int, _season: String) -> void:
 	var t := hour + minute / 60.0
