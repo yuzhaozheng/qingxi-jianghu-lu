@@ -51,7 +51,7 @@ python3 tools/validate_data.py
 > 完整的序章、第一章原型范围、阶段验收与后续路线见 `docs/prototype-plan-v1.md`。
 
 1. 静态序章《残碑》的分镜播放、跳过与角色创建衔接；
-2. 青溪谷正式 TileMapLayer 与碰撞边界；
+2. 青溪谷正式 TileMapLayer、碰撞边界与 B 模式建造网格；
 3. 主角/阿棠像素精灵与四方向行走动画；
 4. 采集点刷新、背包 UI、烹饪 UI；
 5. 第一章开场演出与任务推进接线；

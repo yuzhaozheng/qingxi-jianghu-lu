@@ -40,6 +40,7 @@ qingxi-jianghu/
 │   ├── npcs/npcs.json  guests/guests.json
 │   ├── martial_arts/techniques.json  manuals.json  schools.json
 │   ├── forging/materials.json  recipes.json  blueprints.json  equipment.json  enhancements.json
+│   ├── building/buildings.json  building_recipes.json  building_upgrades.json  building_sets.json
 │   ├── dungeons/dungeons.json  rooms.json  encounter_tables.json  drop_tables.json
 │   └── bosses/bosses.json  arenas.json  boss_phases.json  drop_tables.json
 ├── assets/
