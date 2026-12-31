@@ -25,6 +25,10 @@ shape = SubResource("CircleShape2D_player")
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
+limit_left = -640
+limit_top = -420
+limit_right = 640
+limit_bottom = 420
 
 [node name="NameLabel" type="Label" parent="."]
 offset_left = -40.0
