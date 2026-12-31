@@ -18,6 +18,10 @@
 
 操作：WASD/方向键移动，E 交互，J/鼠标左键攻击（占位），空格/Shift 闪避（占位），Esc 快速存档。
 
+## 在线调试
+
+Web 调试版由 GitHub Actions 自动导出并发布到 GitHub Pages：<https://yuzhaozheng.github.io/qingxi-jianghu-lu/>。推送到 `main` 后会自动更新；首次使用需要在仓库 Settings → Pages 中将 Source 设为 GitHub Actions。
+
 ## 文档
 
 - [世界观与主线](docs/world-and-story-v1.md)

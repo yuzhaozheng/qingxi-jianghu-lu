@@ -53,3 +53,7 @@ python3 tools/validate_data.py
 3. 采集点刷新、背包 UI、烹饪 UI；
 4. 第一章开场演出与任务推进接线；
 5. 昼夜光照与睡觉存档循环。
+
+## 在线调试（Web）
+
+`export_presets.cfg` 定义了单线程 Web 导出（关闭 thread support，避免 GitHub Pages 缺少跨源隔离响应头时无法启动）。`.github/workflows/deploy-web.yml` 会在推送到 `main` 后用 Godot 4.8 导出 Web 调试版并部署到 GitHub Pages：<https://yuzhaozheng.github.io/qingxi-jianghu-lu/>。
