@@ -5,17 +5,20 @@ extends Control
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
+const VOICE_LEAD := 1.2
+const STELE_CRACK_VOICE_OFFSET := 3.65
 
-# [开始秒, 图片(空=黑场), 字幕]
+# [开始秒, 图片(空=黑场), 字幕, 旁白起点秒, 旁白终点秒]
+# 旁白文件按六句连续录制；每个镜头只播放对应片段，避免整段旁白一路播放造成错位。
 const SHOTS: Array = [
-	[0.0, "", ""],
-	[6.0, "res://assets/ui/prologue/prologue-shot01-demon-tide-v1.jpg", "三百年前，妖潮席卷人间。"],
-	[16.0, "res://assets/ui/prologue/prologue-shot02-five-steles-v1.jpg", "一位剑仙立下五座镇灵碑，将天下灵脉镇于碑下。"],
-	[29.0, "res://assets/ui/prologue/prologue-shot03-three-hundred-years-v1.jpg", "从此，世间再无仙。武学成了江湖新的秩序。"],
-	[39.0, "res://assets/ui/prologue/prologue-shot04-cracked-stele-v1.jpg", "三百年后，最后一座完整的镇灵碑裂开了。"],
-	[54.0, "res://assets/ui/prologue/prologue-shot05-half-jade-v1.jpg", "有人看见灾祸，有人看见长生。"],
-	[66.0, "res://assets/ui/prologue/prologue-shot06-morning-light-v1.jpg", "而在青溪谷的一间破屋里，一个人睁开了眼。"],
-	[78.0, "res://assets/ui/prologue_title_card.webp", ""],
+	[0.0, "", "", -1.0, -1.0],
+	[6.0, "res://assets/ui/prologue/prologue-shot01-demon-tide-v1.jpg", "三百年前，妖潮席卷人间。", 0.00, 3.40],
+	[16.0, "res://assets/ui/prologue/prologue-shot02-five-steles-v1.jpg", "一位剑仙立下五座镇灵碑，将天下灵脉镇于碑下。", 4.08, 10.30],
+	[29.0, "res://assets/ui/prologue/prologue-shot03-three-hundred-years-v1.jpg", "从此，世间再无仙。武学成了江湖新的秩序。", 10.92, 16.70],
+	[39.0, "res://assets/ui/prologue/prologue-shot04-cracked-stele-v1.jpg", "三百年后，最后一座完整的镇灵碑裂开了。", 17.50, 22.08],
+	[54.0, "res://assets/ui/prologue/prologue-shot05-half-jade-v1.jpg", "有人看见灾祸，有人看见长生。", 22.72, 26.44],
+	[66.0, "res://assets/ui/prologue/prologue-shot06-morning-light-v1.jpg", "而在青溪谷的一间破屋里，一个人睁开了眼。", 27.12, 32.64],
+	[78.0, "res://assets/ui/prologue_title_card.webp", "", -1.0, -1.0],
 ]
 const TOTAL := 84.0
 
@@ -33,6 +36,14 @@ var _sweep: ColorRect
 var _glow: ColorRect
 var _sub_full := ""
 var _sub_shown := 0.0
+var _sub_cue_time := -1.0
+
+var _voice: AudioStreamPlayer
+var _voice_cue_time := -1.0
+var _voice_stop_time := -1.0
+var _voice_cue_shot := -1
+var _sfx_cue_time := -1.0
+var _sfx_cue_shot := -1
 
 var _textures := {}
 
@@ -96,13 +107,9 @@ func _start_audio() -> void:
 	amb.volume_db = -18.0
 	add_child(amb)
 	amb.play()
-	var voice := AudioStreamPlayer.new()
-	voice.stream = load("res://assets/audio/voice/prologue_narration.mp3")
-	add_child(voice)
-	# 旁白在镜头 1 出现后稍延迟进入；句间留白由镜头停留承接
-	get_tree().create_timer(7.0).timeout.connect(func() -> void:
-		if not _finished:
-			voice.play())
+	_voice = AudioStreamPlayer.new()
+	_voice.stream = load("res://assets/audio/voice/prologue_narration.mp3")
+	add_child(_voice)
 
 func _process(delta: float) -> void:
 	if _finished:
@@ -117,6 +124,7 @@ func _process(delta: float) -> void:
 	if idx != _shot_index:
 		_shot_index = idx
 		_show_shot(idx)
+	_update_timed_cues()
 	# Ken Burns 缓慢推近
 	var front := _img_a if _front_is_a else _img_b
 	var shot_start: float = SHOTS[_shot_index][0]
@@ -129,8 +137,11 @@ func _process(delta: float) -> void:
 	# 光影扫过 + 呼吸暗角
 	_sweep.position.x = lerpf(-500.0, 1500.0, p)
 	_glow.color.a = 0.10 + 0.07 * sin(_time * 1.4)
-	# 字幕逐字浮现
-	if _sub_shown < _sub_full.length():
+	# 字幕跟随对应旁白一起进入，并逐字浮现
+	if _sub_cue_time >= 0.0:
+		if _time >= _sub_cue_time:
+			_sub_cue_time = -1.0
+	elif _sub_shown < _sub_full.length():
 		_sub_shown += delta * 9.0
 		_subtitle.text = _sub_full.substr(0, int(_sub_shown))
 	if _time >= TOTAL:
@@ -138,9 +149,29 @@ func _process(delta: float) -> void:
 
 func _show_shot(idx: int) -> void:
 	var path: String = SHOTS[idx][1]
+	var voice_start: float = SHOTS[idx][3]
 	_sub_full = SHOTS[idx][2]
 	_sub_shown = 0.0
 	_subtitle.text = ""
+	_voice_cue_time = -1.0
+	_voice_cue_shot = -1
+	_sfx_cue_time = -1.0
+	_sfx_cue_shot = -1
+	if _voice.playing:
+		_voice.stop()
+	_voice_stop_time = -1.0
+	if voice_start >= 0.0:
+		_voice_cue_time = _time + VOICE_LEAD
+		_voice_cue_shot = idx
+		_sub_cue_time = _voice_cue_time
+		if idx == 4:
+			_sfx_cue_time = _voice_cue_time + STELE_CRACK_VOICE_OFFSET
+			_sfx_cue_shot = idx
+		elif idx == 5:
+			_sfx_cue_time = _voice_cue_time + 0.15
+			_sfx_cue_shot = idx
+	else:
+		_sub_cue_time = _time
 	_set_particle_mood(idx)
 	var incoming := _img_b if _front_is_a else _img_a
 	var outgoing := _img_a if _front_is_a else _img_b
@@ -154,17 +185,41 @@ func _show_shot(idx: int) -> void:
 	tween.set_parallel(true)
 	tween.tween_property(incoming, "modulate:a", 1.0, 1.6)
 	tween.tween_property(outgoing, "modulate:a", 0.0, 1.6)
-	if idx == 4:
-		# 碑裂镜头：石裂声
-		var sfx := AudioStreamPlayer.new()
-		sfx.stream = load("res://assets/audio/sfx/sfx_stele_crack.wav")
-		add_child(sfx)
-		sfx.play()
-	if idx == 5:
-		var sfx := AudioStreamPlayer.new()
-		sfx.stream = load("res://assets/audio/sfx/sfx_jade_resonate.wav")
-		add_child(sfx)
-		sfx.play()
+func _update_timed_cues() -> void:
+	if _voice_cue_time >= 0.0 and _time >= _voice_cue_time:
+		var voice_start: float = SHOTS[_voice_cue_shot][3]
+		var voice_end: float = SHOTS[_voice_cue_shot][4]
+		_voice.play(voice_start)
+		_voice_stop_time = _time + maxf(voice_end - voice_start, 0.0)
+		_voice_cue_time = -1.0
+		_voice_cue_shot = -1
+	if _voice_stop_time >= 0.0 and _time >= _voice_stop_time:
+		_voice.stop()
+		_voice_stop_time = -1.0
+	if _sfx_cue_time >= 0.0 and _time >= _sfx_cue_time:
+		_trigger_shot_sfx(_sfx_cue_shot)
+		_sfx_cue_time = -1.0
+		_sfx_cue_shot = -1
+
+func _trigger_shot_sfx(idx: int) -> void:
+	var sfx_path := ""
+	var flash_color := Color.TRANSPARENT
+	match idx:
+		4:
+			sfx_path = "res://assets/audio/sfx/sfx_stele_crack.wav"
+			flash_color = Color(0.65, 0.35, 1.0, 0.35)
+		5:
+			sfx_path = "res://assets/audio/sfx/sfx_jade_resonate.wav"
+			flash_color = Color(0.4, 0.95, 0.8, 0.22)
+	if sfx_path == "":
+		return
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = load(sfx_path)
+	add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
+	if flash_color.a > 0.0:
+		_flash(flash_color)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _finished or _time <= 1.5:
@@ -177,6 +232,11 @@ func _finish() -> void:
 	if _finished:
 		return
 	_finished = true
+	_voice_cue_time = -1.0
+	_voice_stop_time = -1.0
+	_sfx_cue_time = -1.0
+	if _voice.playing:
+		_voice.stop()
 	GameState.world_state["seen_prologue"] = true
 	var replay := bool(GameState.world_state.get("prologue_replay", false))
 	GameState.world_state.erase("prologue_replay")
@@ -235,11 +295,9 @@ func _set_particle_mood(idx: int) -> void:
 			_particles.color = Color(0.72, 0.4, 1.0, 0.9)
 			_particles.direction = Vector2(0.15, -1)
 			_particles.amount = 150
-			_flash(Color(0.65, 0.35, 1.0, 0.35))
 		5: # 青玉：青绿光点
 			_particles.color = Color(0.45, 0.95, 0.8, 0.85)
 			_particles.amount = 90
-			_flash(Color(0.4, 0.95, 0.8, 0.22))
 		6: # 晨光：暖黄尘光
 			_particles.color = Color(1.0, 0.9, 0.65, 0.7)
 			_particles.amount = 80

@@ -10,13 +10,52 @@
 - Godot 工程框架已搭建：占位青溪谷、玩家移动/交互、HUD、时间/背包/任务/对话/存档管理器、JSON 数据表；
 - 正式像素素材、完整战斗、建造与第一章演出尚未完成。
 
-## 运行
+## 启动项目
 
-1. 安装 Godot 4.8 stable（或更新稳定版）。
-2. 打开根目录 `project.godot`。
-3. 按 F5 运行。
+项目使用 **Godot 4.8**，不需要安装 Node.js，也不需要另起本地服务器。
 
-操作：WASD/方向键移动，E 交互，J/鼠标左键攻击（占位），空格/Shift 闪避（占位），Esc 快速存档。
+### Windows
+
+1. 安装 Godot 4.8；已经安装可跳过：
+
+   ```powershell
+   winget install --id GodotEngine.GodotEngine --version 4.8 --exact
+   ```
+
+2. 重新打开 PowerShell，进入项目根目录（即包含 `project.godot` 的目录）。
+
+3. 选择一种方式启动：
+
+   - **直接运行游戏**：
+
+     ```powershell
+     Godot_v4.8-stable_win64 --path .
+     ```
+
+   - **打开 Godot 编辑器进行开发**：
+
+     ```powershell
+     Godot_v4.8-stable_win64 --path . --editor
+     ```
+
+     编辑器打开后按 `F5` 运行项目。
+
+首次启动会自动导入图片、音频等资源，可能需要等待几十秒。如果通过其他方式安装且命令已加入 `PATH`，也可以把上面的可执行文件名替换为 `godot`。
+
+### 其他系统
+
+安装 Godot 4.8 后，在项目根目录执行：
+
+```bash
+godot --path .          # 直接运行游戏
+godot --path . --editor # 打开编辑器，再按 F5 运行
+```
+
+### 游戏操作
+
+- 主菜单：鼠标点击；
+- 序章：自动播放，播放开始 1.5 秒后可点击、按空格或 `Esc` 跳过；
+- 游戏内：`WASD`/方向键移动，`E` 交互，`J`/鼠标左键攻击（占位），空格/`Shift` 闪避（占位），`Esc` 快速存档。
 
 ## 在线调试
 
@@ -38,9 +77,18 @@ Web 调试版由 GitHub Actions 自动导出并发布到 GitHub Pages：<https:/
 - [开发说明](docs/development.md)
 - [序章与第一章原型及开发计划](docs/prototype-plan-v1.md)
 - [音乐与音效设计](docs/audio-design-v1.md)
+- [沙盒建造系统设计](docs/building-system-design-v1.md)
 - [概念图](docs/concept-art/)
 
 ## 数据校验
+
+Windows：
+
+```powershell
+python tools/validate_data.py
+```
+
+macOS / Linux：
 
 ```bash
 python3 tools/validate_data.py
