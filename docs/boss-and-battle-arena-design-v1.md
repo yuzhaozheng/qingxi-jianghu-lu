@@ -453,7 +453,7 @@ entrance → intro → active → phase_transition → active → defeated → r
 - 首领核心用于高阶装备蓝图；
 - 首领残页用于对应招式参悟；
 - 强化材用于 +4～+5 强化；
-- 世界 Boss 灵材只作为终局可选强化，不作为主线门票；
+- 世界 Boss 灵材只作为终局可选强化，不作为主线门票；世界 Boss 五脉节点、Boss 核心与终局武器/招式的对应见 `docs/weapon-technique-naming-growth-v1.md`；
 - 重复击杀的保底碎片可兑换完整核心，避免刷十次无收益。
 
 ---
