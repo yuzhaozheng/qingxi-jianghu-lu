@@ -37,8 +37,7 @@ window/stretch/aspect="keep"
 
 [gui]
 
-theme/default_font="res://assets/fonts/NotoSansSC-Subset.otf"
-theme/default_font_size=16
+theme/custom_font="res://assets/fonts/NotoSansSC-Subset.otf"
 
 [input]
 
