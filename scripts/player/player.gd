@@ -29,6 +29,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_interact()
 	elif event.is_action_pressed("attack"):
 		_placeholder_attack()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F:
+		_eat()
 	elif event.is_action_pressed("dodge"):
 		_placeholder_dodge()
 
@@ -68,3 +70,13 @@ func _placeholder_dodge() -> void:
 
 func _update_placeholder_facing() -> void:
 	body.scale.x = -1.0 if facing.x < -0.1 else 1.0
+
+func _eat() -> void:
+	for food_id in ["grilled_fish", "vegetable_soup"]:
+		if Inventory.remove_item(food_id, 1):
+			var entry := DataRegistry.get_entry("items", food_id)
+			for stat_name in entry.get("effects", {}):
+				GameState.change_stat(String(stat_name), int(entry["effects"][stat_name]))
+			EventBus.toast_requested.emit("吃了%s，饱食恢复" % entry.get("name", food_id))
+			return
+	EventBus.toast_requested.emit("背包里没有吃的，去灶台做饭吧")

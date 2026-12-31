@@ -42,7 +42,7 @@ offset_top = 676.0
 offset_right = 900.0
 offset_bottom = 704.0
 theme_override_font_sizes/font_size = 15
-text = "WASD/方向键 移动 · E 交互 · Tab 背包 · Esc 存档 · F9 读档"
+text = "WASD/方向键 移动 · E 交互 · F 吃饭 · Tab 背包 · Esc 存档 · F9 读档"
 
 [node name="ToastLabel" type="Label" parent="Root"]
 offset_left = 340.0

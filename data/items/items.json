@@ -41,6 +41,30 @@
       "name": "白色玉扣",
       "category": "quest",
       "description": "罗三刀身上掉落的线索。"
+    },
+    "clear_water": {
+      "name": "清水",
+      "category": "ingredient",
+      "description": "溪边取的清水，做饭用。"
+    },
+    "wild_vegetable": {
+      "name": "野菜",
+      "category": "ingredient",
+      "description": "谷里常见的野菜，可做汤。"
+    },
+    "bamboo": {
+      "name": "竹子",
+      "category": "material",
+      "description": "修缮与建造材料。"
+    },
+    "vegetable_soup": {
+      "name": "野菜汤",
+      "category": "food",
+      "description": "恢复饱食与心境。",
+      "effects": {
+        "satiety": 25,
+        "mood": 5
+      }
     }
   }
 }

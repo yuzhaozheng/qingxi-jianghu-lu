@@ -69,7 +69,7 @@ func _initialize() -> void:
 	for node in interactables:
 		by_name[node.display_name] = node
 	by_name["木材堆"].interact(player)
-	check(Inventory.count("wood") == 5, "wood pile gives wood")
+	check(Inventory.count("wood") == 3, "wood pile gives wood")
 	by_name["溪流钓鱼点"].interact(player)
 	check(Inventory.count("qingxi_fish") == 1, "fishing gives fish")
 	by_name["灶台"].interact(player)
@@ -77,6 +77,7 @@ func _initialize() -> void:
 
 	# Sleep advances day and saves
 	var day_before: int = TimeSystem.day
+	root.get_node("GameState").set_flag("bed_repaired")
 	by_name["床铺（睡觉）"].interact(player)
 	check(TimeSystem.day == day_before + 1, "sleep advances day")
 	check(SaveManager.has_save(1), "sleep auto-saves")
@@ -85,10 +86,10 @@ func _initialize() -> void:
 	player.global_position = Vector2(123, 234)
 	SaveManager.save_game(1)
 	player.global_position = Vector2(-700, -400)
-	Inventory.remove_item("wood", 5)
+	Inventory.remove_item("wood", 3)
 	check(SaveManager.load_game(1), "load succeeds")
 	check(player.global_position.distance_to(Vector2(123, 234)) < 1.0, "position restored")
-	check(Inventory.count("wood") == 5, "inventory restored")
+	check(Inventory.count("wood") == 3, "inventory restored")
 	check(QuestManager.active_quest_title() != "", "quest present after load")
 
 	if failures.is_empty():

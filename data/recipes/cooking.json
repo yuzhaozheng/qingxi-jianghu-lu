@@ -14,6 +14,21 @@
       ],
       "result_item_id": "grilled_fish",
       "result_amount": 1
+    },
+    "vegetable_soup": {
+      "name": "野菜汤",
+      "ingredients": [
+        {
+          "item_id": "wild_vegetable",
+          "amount": 2
+        },
+        {
+          "item_id": "clear_water",
+          "amount": 1
+        }
+      ],
+      "result_item_id": "vegetable_soup",
+      "result_amount": 1
     }
   }
 }

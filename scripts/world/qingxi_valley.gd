@@ -99,8 +99,14 @@ func _build_house(world: Node) -> void:
 		[_rect_poly(-28, -78, 56, 78), Color("#5b3a29")],
 		[_rect_poly(-118, -92, 52, 44), Color("#8fb8c9")],
 		[_rect_poly(66, -92, 52, 44), Color("#8fb8c9")],
-		[_rect_poly(30, -196, 44, 26), Color("#69a85c")],
 	], Vector2(300, 36))
+	var patch := Polygon2D.new()
+	patch.name = "RoofPatch"
+	patch.polygon = _rect_poly(30, -196, 44, 26)
+	patch.color = Color("#a67c52") if GameState.has_flag("roof_repaired") else Color("#69a85c")
+	patch.position = Vector2(-520, -60)
+	patch.add_to_group("roof_patch")
+	world.add_child(patch)
 
 func _build_stele(world: Node) -> void:
 	_prop(world, Vector2(0, -430), [
@@ -198,11 +204,11 @@ func _build_interactables(world: Node) -> void:
 		[PackedVector2Array([Vector2(-14, -6), Vector2(0, -48), Vector2(14, -6)]), Color("#f09a3e")],
 		[PackedVector2Array([Vector2(-7, -6), Vector2(0, -30), Vector2(7, -6)]), Color("#ffd97a")],
 	])
-	_interactable(world, Vector2(-180, 190), "木材堆", {"item_id": "wood", "item_amount": 5, "one_shot": true}, [
+	_interactable(world, Vector2(-180, 190), "木材堆", {"action": "wood_gather"}, [
 		[_rect_poly(-36, -18, 72, 24), Color("#7a5230")],
 		[_rect_poly(-30, -34, 60, 18), Color("#8a6238")],
 	])
-	_interactable(world, Vector2(-90, 210), "石料堆", {"item_id": "stone", "item_amount": 4, "one_shot": true}, [
+	_interactable(world, Vector2(-90, 210), "石料堆", {"action": "stone_gather"}, [
 		[PackedVector2Array([Vector2(-34, 8), Vector2(-18, -24), Vector2(14, -28), Vector2(34, 8)]), Color("#9b958c")],
 	])
 	_interactable(world, Vector2(580, -30), "药田", {"dialogue_id": "HERB_HINT"}, [])
@@ -215,3 +221,13 @@ func _build_interactables(world: Node) -> void:
 	_interactable(world, Vector2(0, 470), "谷口", {"action": "gate"}, [])
 	_interactable(world, Vector2(0, -386), "镇灵碑", {"dialogue_id": "STELE_HINT"}, [])
 	_interactable(world, Vector2(480, -40), "阿棠", {"action": "atang"}, [])
+	_interactable(world, Vector2(214, -60), "溪边取水", {"action": "water"}, [
+		[_rect_poly(-16, -20, 32, 26), Color("#8a6a48")],
+	])
+	_interactable(world, Vector2(-120, -160), "野菜丛", {"action": "vegetable"}, [
+		[PackedVector2Array([Vector2(-20, 8), Vector2(-8, -24), Vector2(0, 0), Vector2(10, -28), Vector2(20, 8)]), Color("#4da35a")],
+	])
+	_interactable(world, Vector2(120, 260), "野菜丛", {"action": "vegetable"}, [
+		[PackedVector2Array([Vector2(-20, 8), Vector2(-8, -24), Vector2(0, 0), Vector2(10, -28), Vector2(20, 8)]), Color("#4da35a")],
+	])
+	_interactable(world, Vector2(-180, 430), "砍竹子", {"action": "bamboo_chop"}, [])
