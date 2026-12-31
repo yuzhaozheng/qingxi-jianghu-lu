@@ -6,4 +6,4 @@ extends Node2D
 func _ready() -> void:
 	QuestManager.start_quest("CH01_MAIN")
 	EventBus.game_started.emit()
-	EventBus.toast_requested.emit("WASD 移动，E 交互，Esc 快速存档")
+	EventBus.toast_requested.emit("WASD 移动，E 交互，Tab 背包，Esc 存档，F9 读档")

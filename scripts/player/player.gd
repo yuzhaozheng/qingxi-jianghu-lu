@@ -3,9 +3,10 @@ extends CharacterBody2D
 ## Animation and combat feel will replace the placeholder polygon later.
 
 @export var move_speed: float = 180.0
-@export var interact_radius: float = 56.0
+@export var interact_radius: float = 72.0
 
 var facing: Vector2 = Vector2.DOWN
+var _prompt_text: String = ""
 
 @onready var body: Polygon2D = $Body
 @onready var name_label: Label = $NameLabel
@@ -21,6 +22,7 @@ func _physics_process(_delta: float) -> void:
 	velocity = direction * move_speed
 	move_and_slide()
 	_update_placeholder_facing()
+	_update_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
@@ -30,7 +32,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("dodge"):
 		_placeholder_dodge()
 
-func _try_interact() -> void:
+func _nearest_interactable() -> Node2D:
 	var nearest: Node2D = null
 	var nearest_distance := interact_radius
 	for node in get_tree().get_nodes_in_group("interactable"):
@@ -39,6 +41,19 @@ func _try_interact() -> void:
 			if distance <= nearest_distance:
 				nearest = node
 				nearest_distance = distance
+	return nearest
+
+func _update_prompt() -> void:
+	var nearest := _nearest_interactable()
+	var text := ""
+	if nearest != null:
+		text = String(nearest.get("prompt"))
+	if text != _prompt_text:
+		_prompt_text = text
+		EventBus.interact_prompt_changed.emit(text)
+
+func _try_interact() -> void:
+	var nearest := _nearest_interactable()
 	if nearest != null:
 		nearest.interact(self)
 	else:

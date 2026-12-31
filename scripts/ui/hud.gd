@@ -7,11 +7,16 @@ extends CanvasLayer
 @onready var toast_label: Label = $Root/ToastLabel
 @onready var dialogue_panel: PanelContainer = $Root/DialoguePanel
 @onready var dialogue_label: Label = $Root/DialoguePanel/Margin/DialogueLabel
+@onready var prompt_label: Label = $Root/PromptLabel
+@onready var inventory_panel: PanelContainer = $Root/InventoryPanel
+@onready var inventory_label: Label = $Root/InventoryPanel/Margin/InventoryLabel
 
 var _toast_timer: float = 0.0
 
 func _ready() -> void:
 	dialogue_panel.visible = false
+	inventory_panel.visible = false
+	prompt_label.text = ""
 	EventBus.time_changed.connect(_on_time_changed)
 	EventBus.player_stats_changed.connect(_on_stats_changed)
 	EventBus.quest_started.connect(_on_quest_changed)
@@ -20,6 +25,8 @@ func _ready() -> void:
 	EventBus.toast_requested.connect(_show_toast)
 	EventBus.dialogue_line_changed.connect(_on_dialogue_line)
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
+	EventBus.interact_prompt_changed.connect(func(text: String) -> void: prompt_label.text = text)
+	EventBus.inventory_changed.connect(func(_id: String, _n: int) -> void: _refresh_inventory())
 	_refresh_all()
 
 func _process(delta: float) -> void:
@@ -31,6 +38,11 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		SaveManager.save_game(1)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F9:
+		SaveManager.load_game(1)
+	elif event.is_action_pressed("inventory"):
+		inventory_panel.visible = not inventory_panel.visible
+		_refresh_inventory()
 	elif DialogueManager.is_active() and event.is_action_pressed("interact"):
 		DialogueManager.next_line()
 
@@ -43,9 +55,10 @@ func _on_time_changed(_day: int, _hour: int, _minute: int, _season: String) -> v
 	time_label.text = TimeSystem.time_text()
 
 func _on_stats_changed(stats: Dictionary) -> void:
-	stats_label.text = "气血 %d/%d  内力 %d/%d  饱食 %d  心境 %d" % [
+	stats_label.text = "气血 %d/%d  内力 %d/%d  体力 %d/%d  饱食 %d  心境 %d" % [
 		int(stats.get("hp", 0)), int(stats.get("max_hp", 100)),
 		int(stats.get("inner_power", 0)), int(stats.get("max_inner_power", 50)),
+		int(stats.get("stamina", 0)), int(stats.get("max_stamina", 100)),
 		int(stats.get("satiety", 0)), int(stats.get("mood", 0)),
 	]
 
@@ -65,3 +78,14 @@ func _on_dialogue_line(speaker: String, text: String, _choices: Array) -> void:
 
 func _on_dialogue_finished(_dialogue_id: String) -> void:
 	dialogue_panel.visible = false
+
+func _refresh_inventory() -> void:
+	var items := Inventory.all_items()
+	if items.is_empty():
+		inventory_label.text = "背包\n（空）"
+		return
+	var lines: Array[String] = ["背包"]
+	for item_id in items:
+		var entry := DataRegistry.get_entry("items", String(item_id))
+		lines.append("%s ×%d" % [entry.get("name", item_id), int(items[item_id])])
+	inventory_label.text = "\n".join(lines)

@@ -5,6 +5,9 @@ const SAVE_VERSION := 1
 const SAVE_PATH_TEMPLATE := "user://save_slot_%d.json"
 
 func save_game(slot: int = 1) -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player != null:
+		GameState.world_state["player_position"] = [player.global_position.x, player.global_position.y]
 	var data := {
 		"version": SAVE_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(),
@@ -40,6 +43,10 @@ func load_game(slot: int = 1) -> bool:
 	TimeSystem.apply_save_data(data.get("time", {}))
 	Inventory.apply_save_data(data.get("inventory", {}))
 	QuestManager.apply_save_data(data.get("quests", {}))
+	var pos: Array = GameState.world_state.get("player_position", [])
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player != null and pos.size() == 2:
+		player.global_position = Vector2(float(pos[0]), float(pos[1]))
 	EventBus.load_completed.emit(slot)
 	EventBus.toast_requested.emit("已读取存档位 %d" % slot)
 	return true
