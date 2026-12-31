@@ -8,7 +8,7 @@ extends CharacterBody2D
 var facing: Vector2 = Vector2.DOWN
 var _prompt_text: String = ""
 
-@onready var body: Polygon2D = $Body
+@onready var body: Sprite2D = $Body
 @onready var name_label: Label = $NameLabel
 
 func _ready() -> void:
@@ -68,8 +68,24 @@ func _placeholder_dodge() -> void:
 	global_position += facing * 42.0
 	EventBus.toast_requested.emit("轻功闪避（占位）")
 
+var _sprites := {}
+var _bob := 0.0
+
 func _update_placeholder_facing() -> void:
-	body.scale.x = -1.0 if facing.x < -0.1 else 1.0
+	if _sprites.is_empty():
+		for key in ["idle_down", "walk_down", "walk_left", "walk_right", "idle_up"]:
+			_sprites[key] = load("res://assets/sprites/%s/%s.png" % ["player_female" if GameState.player_gender == "female" else "player", key])
+	var moving := velocity.length() > 1.0
+	var key := "idle_down"
+	if absf(facing.x) > absf(facing.y):
+		key = "walk_left" if facing.x < 0 else "walk_right"
+	elif facing.y < -0.1:
+		key = "idle_up"
+	elif moving:
+		key = "walk_down"
+	body.texture = _sprites[key]
+	_bob += 0.25 if moving else 0.0
+	body.position.y = -20.0 - (absf(sin(_bob)) * 3.0 if moving else 0.0)
 
 func _eat() -> void:
 	for food_id in ["grilled_fish", "vegetable_soup"]:

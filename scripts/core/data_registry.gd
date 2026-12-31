@@ -9,6 +9,9 @@ const TABLES := {
 	"npcs": "res://data/npcs/npcs.json",
 	"recipes_cooking": "res://data/recipes/cooking.json",
 	"recipes_alchemy": "res://data/recipes/alchemy.json",
+	"enemies": "res://data/enemies/enemies.json",
+	"bosses": "res://data/bosses/bosses.json",
+	"buildings": "res://data/buildings/buildings.json",
 }
 
 var _tables: Dictionary = {}

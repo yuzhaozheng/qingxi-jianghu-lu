@@ -12,6 +12,12 @@ func _ready() -> void:
 	EventBus.time_changed.connect(_on_time_changed)
 	_on_time_changed(TimeSystem.day, TimeSystem.hour, TimeSystem.minute, TimeSystem.season_name())
 	EventBus.toast_requested.emit("WASD 移动，E 交互，F 吃饭，Tab 背包，Esc 存档，F9 读档")
+	if bool(GameState.world_state.get("spawn_at_broken_house", false)):
+		GameState.world_state.erase("spawn_at_broken_house")
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player != null:
+			player.global_position = Vector2(-480, 84)
+		EventBus.toast_requested.emit("你在破屋前睁开了眼。怀里有一块半块青玉。")
 	var pending := int(GameState.world_state.get("pending_load_slot", 0))
 	if pending > 0:
 		GameState.world_state.erase("pending_load_slot")

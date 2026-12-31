@@ -231,21 +231,18 @@ func _toggle(panel: PanelContainer) -> void:
 
 func _on_new_game() -> void:
 	_play_sfx("ui_confirm")
-	GameState.world_state["prologue_replay"] = false
-	get_tree().change_scene_to_file("res://scenes/ui/prologue.tscn")
+	GameFlow.start_new_game()
 
 func _on_replay_prologue() -> void:
 	_play_sfx("ui_confirm")
-	GameState.world_state["prologue_replay"] = true
-	get_tree().change_scene_to_file("res://scenes/ui/prologue.tscn")
+	GameFlow.replay_prologue()
 
 func _on_continue() -> void:
 	_on_load_slot(1)
 
 func _on_load_slot(slot: int) -> void:
 	_play_sfx("ui_load")
-	GameState.world_state["pending_load_slot"] = slot
-	get_tree().change_scene_to_file(GAME_SCENE)
+	GameFlow.continue_game(slot)
 
 func _on_volume_changed(value: float, key: String) -> void:
 	_volumes[key] = value

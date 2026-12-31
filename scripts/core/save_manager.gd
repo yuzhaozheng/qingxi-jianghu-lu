@@ -1,7 +1,7 @@
 extends Node
 ## Local JSON saves. Save files contain durable state only.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_PATH_TEMPLATE := "user://save_slot_%d.json"
 
 func save_game(slot: int = 1) -> bool:
@@ -38,7 +38,14 @@ func load_game(slot: int = 1) -> bool:
 		push_error("Invalid save file: %s" % path)
 		return false
 	var data: Dictionary = parsed
-	# TODO: migrate older versions here when SAVE_VERSION increases.
+	if int(data.get("version", 1)) < 2:
+		# v1 -> v2：补建筑/伙伴/战斗默认段（apply 时以默认值兜底）
+		var gs: Dictionary = data.get("game_state", {})
+		if not gs.has("player_gender"): gs["player_gender"] = "male"
+		if not gs.has("buildings"): gs["buildings"] = {}
+		if not gs.has("companions"): gs["companions"] = {"atang": {"joined": false, "affection": 0, "assignment": ""}}
+		if not gs.has("combat"): gs["combat"] = {"defeated_bosses": [], "unlocked_skills": ["combo_1"], "realm_tier": 1}
+		data["game_state"] = gs
 	GameState.apply_save_data(data.get("game_state", {}))
 	TimeSystem.apply_save_data(data.get("time", {}))
 	Inventory.apply_save_data(data.get("inventory", {}))

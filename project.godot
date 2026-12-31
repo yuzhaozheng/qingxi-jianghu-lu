@@ -26,6 +26,7 @@ Inventory="*res://scripts/core/inventory.gd"
 QuestManager="*res://scripts/core/quest_manager.gd"
 DialogueManager="*res://scripts/core/dialogue_manager.gd"
 SaveManager="*res://scripts/core/save_manager.gd"
+GameFlow="*res://scripts/core/game_flow.gd"
 
 [display]
 

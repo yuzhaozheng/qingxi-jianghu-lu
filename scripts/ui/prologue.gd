@@ -4,7 +4,7 @@ extends Control
 ## 依据 docs/prologue-script-v1.md 与 docs/prologue-placeholder-design-v1.md。
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const GAME_SCENE := "res://scenes/main.tscn"
+const GAME_SCENE := "res://scenes/ui/character_creation.tscn"
 const VOICE_LEAD := 1.2
 const STELE_CRACK_VOICE_OFFSET := 3.65
 
@@ -237,13 +237,9 @@ func _finish() -> void:
 	_sfx_cue_time = -1.0
 	if _voice.playing:
 		_voice.stop()
-	GameState.world_state["seen_prologue"] = true
-	var replay := bool(GameState.world_state.get("prologue_replay", false))
-	GameState.world_state.erase("prologue_replay")
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, 0.8)
-	tween.tween_callback(func() -> void:
-		get_tree().change_scene_to_file(MENU_SCENE if replay else GAME_SCENE))
+	tween.tween_callback(GameFlow.on_prologue_finished)
 
 func _build_effects() -> void:
 	# 漂浮粒子层：火星/灵气微粒/落叶，按镜头换颜色与方向

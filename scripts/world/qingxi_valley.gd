@@ -10,34 +10,11 @@ const InteractableScript := preload("res://scripts/world/interactable.gd")
 
 func _ready() -> void:
 	z_index = -100
-	queue_redraw()
+	var ground := Sprite2D.new()
+	ground.texture = load("res://assets/tilesets/qingxi_valley_master.jpg")
+	ground.scale = Vector2(1600.0 / 2048.0, 1080.0 / 1152.0)
+	add_child(ground)
 	_build_world.call_deferred()
-
-func _draw() -> void:
-	draw_rect(WORLD_RECT, Color("#69a85c"))
-	for i in range(10):
-		if i % 2 == 0:
-			draw_rect(Rect2(-800 + i * 160, -540, 160, 1080), Color("#71b364"))
-	# Dirt paths
-	draw_rect(Rect2(-800, 52, 1600, 64), Color("#c9b083"))
-	draw_rect(Rect2(-32, -540, 64, 1080), Color("#c9b083"))
-	draw_rect(Rect2(-560, -60, 64, 176), Color("#c9b083"))
-	# Stream + stone bridge
-	draw_rect(Rect2(240, -540, 84, 1080), Color("#5db3c9"))
-	draw_rect(Rect2(256, -540, 10, 1080), Color("#a8e3ef"))
-	draw_rect(Rect2(296, -540, 6, 1080), Color("#a8e3ef"))
-	draw_rect(Rect2(228, 46, 108, 76), Color("#9b958c"))
-	for i in range(5):
-		draw_line(Vector2(228, 58 + i * 14), Vector2(336, 58 + i * 14), Color("#7d776e"), 2.0)
-	# Herb field soil
-	draw_rect(Rect2(430, -270, 300, 220), Color("#7a5a3d"))
-	for row in range(4):
-		draw_rect(Rect2(442, -258 + row * 54, 276, 34), Color("#8a6a48"))
-	# Stele platform
-	draw_rect(Rect2(-170, -500, 340, 110), Color("#9b958c"))
-	draw_rect(Rect2(-140, -390, 280, 26), Color("#8a847c"))
-	# Campfire clearing
-	draw_circle(Vector2(-260, 150), 54, Color("#b39a72"))
 
 func _build_world() -> void:
 	var world := get_parent()
@@ -68,11 +45,8 @@ func _rect_poly(x: float, y: float, w: float, h: float) -> PackedVector2Array:
 func _prop(parent: Node, pos: Vector2, polygons: Array, collision_size := Vector2.ZERO, label_text := "") -> Node2D:
 	var node := Node2D.new()
 	node.position = pos
-	for entry in polygons:
-		var poly := Polygon2D.new()
-		poly.polygon = entry[0]
-		poly.color = entry[1]
-		node.add_child(poly)
+	# 正式底图已包含建筑/树木外观，这里只保留标签与碰撞
+	pass
 	if label_text != "":
 		var label := Label.new()
 		label.text = label_text
@@ -103,7 +77,7 @@ func _build_house(world: Node) -> void:
 	var patch := Polygon2D.new()
 	patch.name = "RoofPatch"
 	patch.polygon = _rect_poly(30, -196, 44, 26)
-	patch.color = Color("#a67c52") if GameState.has_flag("roof_repaired") else Color("#69a85c")
+	patch.color = Color(0, 0, 0, 0)
 	patch.position = Vector2(-520, -60)
 	patch.add_to_group("roof_patch")
 	world.add_child(patch)
@@ -175,11 +149,7 @@ func _interactable(world: Node, pos: Vector2, display_name: String, options: Dic
 	area.prompt = "E · " + display_name
 	for key in options:
 		area.set(key, options[key])
-	for entry in visual:
-		var poly := Polygon2D.new()
-		poly.polygon = entry[0]
-		poly.color = entry[1]
-		area.add_child(poly)
+	pass # 外观由底图承担
 	var label := Label.new()
 	label.text = display_name
 	label.position = Vector2(-60, -86)

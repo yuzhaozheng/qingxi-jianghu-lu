@@ -1,0 +1,55 @@
+{
+  "entries": {
+    "wild_wolf": {
+      "name": "野狼",
+      "hp": 45,
+      "attack": 8,
+      "speed": 95,
+      "poise": 30,
+      "aggro_range": 260,
+      "attack_range": 52,
+      "windup": 0.45,
+      "drops": [
+        {
+          "item_id": "qingxi_fish",
+          "chance": 0.3
+        }
+      ],
+      "sprite": "assets/sprites/enemies/wild_wolf.png"
+    },
+    "demon_wolf": {
+      "name": "妖化野狼",
+      "hp": 75,
+      "attack": 13,
+      "speed": 115,
+      "poise": 45,
+      "aggro_range": 300,
+      "attack_range": 56,
+      "windup": 0.35,
+      "drops": [
+        {
+          "item_id": "wild_herb",
+          "chance": 0.5
+        }
+      ],
+      "sprite": "assets/sprites/enemies/demon_wolf.png"
+    },
+    "bandit": {
+      "name": "山贼喽啰",
+      "hp": 90,
+      "attack": 15,
+      "speed": 85,
+      "poise": 60,
+      "aggro_range": 280,
+      "attack_range": 64,
+      "windup": 0.5,
+      "drops": [
+        {
+          "item_id": "wood",
+          "chance": 0.4
+        }
+      ],
+      "sprite": "assets/sprites/enemies/bandit.png"
+    }
+  }
+}

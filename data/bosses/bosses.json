@@ -1,0 +1,70 @@
+{
+  "entries": {
+    "alpha_demon_wolf": {
+      "name": "妖化头狼",
+      "title": "小Boss",
+      "hp": 260,
+      "attack": 20,
+      "speed": 125,
+      "poise": 120,
+      "arena": "qingxi_valley_southeast_bamboo",
+      "phases": [
+        {
+          "hp_ratio": 1.0,
+          "skills": [
+            "pounce",
+            "howl_summon_wolves"
+          ]
+        },
+        {
+          "hp_ratio": 0.4,
+          "skills": [
+            "pounce",
+            "triple_bite"
+          ],
+          "enrage_speed_mul": 1.2
+        }
+      ],
+      "drops": [
+        {
+          "item_id": "wild_herb",
+          "amount": 5
+        }
+      ]
+    },
+    "luo_sandao": {
+      "name": "罗三刀",
+      "title": "第一章Boss",
+      "hp": 520,
+      "attack": 26,
+      "speed": 100,
+      "poise": 200,
+      "arena": "qingxi_valley_gate",
+      "phases": [
+        {
+          "hp_ratio": 1.0,
+          "skills": [
+            "sweep",
+            "jump_slash"
+          ]
+        },
+        {
+          "hp_ratio": 0.5,
+          "skills": [
+            "sweep",
+            "jump_slash",
+            "drink_wine",
+            "triple_sweep"
+          ],
+          "enrage_attack_mul": 1.25
+        }
+      ],
+      "drops": [
+        {
+          "item_id": "wood",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

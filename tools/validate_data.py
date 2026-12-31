@@ -14,6 +14,9 @@ TABLES = {
     "npcs": ROOT / "data/npcs/npcs.json",
     "recipes_cooking": ROOT / "data/recipes/cooking.json",
     "recipes_alchemy": ROOT / "data/recipes/alchemy.json",
+    "enemies": ROOT / "data/enemies/enemies.json",
+    "bosses": ROOT / "data/bosses/bosses.json",
+    "buildings": ROOT / "data/buildings/buildings.json",
 }
 
 
@@ -38,6 +41,15 @@ def main() -> int:
     for quest_id, quest in tables["quests"].items():
         if not quest.get("steps"):
             raise ValueError(f"quests/{quest_id}: missing steps")
+    for table_name in ("enemies", "bosses"):
+        for entry_id, entry in tables[table_name].items():
+            missing = [d["item_id"] for d in entry.get("drops", []) if d["item_id"] not in item_ids]
+            if missing:
+                raise ValueError(f"{table_name}/{entry_id}: unknown drop items {missing}")
+    for building_id, building in tables["buildings"].items():
+        missing = [k for k in building.get("cost", {}) if k not in item_ids]
+        if missing:
+            raise ValueError(f"buildings/{building_id}: unknown cost items {missing}")
     print("Data validation passed:", ", ".join(f"{k}={len(v)}" for k, v in tables.items()))
     return 0
 
