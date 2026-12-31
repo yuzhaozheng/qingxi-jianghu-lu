@@ -29,6 +29,21 @@
       ],
       "result_item_id": "vegetable_soup",
       "result_amount": 1
+    },
+    "bamboo_shoot_soup": {
+      "name": "竹笋清汤",
+      "ingredients": [
+        {
+          "item_id": "bamboo",
+          "amount": 1
+        },
+        {
+          "item_id": "clear_water",
+          "amount": 1
+        }
+      ],
+      "result_item_id": "bamboo_shoot_soup",
+      "result_amount": 1
     }
   }
 }

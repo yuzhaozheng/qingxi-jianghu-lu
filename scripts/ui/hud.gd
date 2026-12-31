@@ -13,7 +13,14 @@ extends CanvasLayer
 
 var _toast_timer: float = 0.0
 
+var _cook_panel: PanelContainer
+var _hotbar_label: Label
+const HOTBAR := ["grilled_fish", "vegetable_soup", "bamboo_shoot_soup", "spirit_pill"]
+
 func _ready() -> void:
+	add_to_group("hud")
+	_build_cooking_panel()
+	_build_hotbar()
 	dialogue_panel.visible = false
 	inventory_panel.visible = false
 	prompt_label.text = ""
@@ -48,6 +55,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		SaveManager.save_game(1)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F9:
 		SaveManager.load_game(1)
+	elif event is InputEventKey and event.pressed and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+		_use_hotbar(event.keycode - KEY_1)
 	elif event.is_action_pressed("inventory"):
 		inventory_panel.visible = not inventory_panel.visible
 		if inventory_panel.visible:
@@ -124,8 +133,107 @@ func _refresh_inventory() -> void:
 	if items.is_empty():
 		inventory_label.text = "背包\n（空）"
 		return
+	var cats := {"food": "食物", "medicine": "药品", "ingredient": "食材", "material": "材料", "herb": "草药", "quest": "任务物品（不可丢弃）"}
 	var lines: Array[String] = ["背包"]
-	for item_id in items:
-		var entry := DataRegistry.get_entry("items", String(item_id))
-		lines.append("%s ×%d" % [entry.get("name", item_id), int(items[item_id])])
+	for cat in cats:
+		var cat_lines: Array[String] = []
+		for item_id in items:
+			var entry := DataRegistry.get_entry("items", String(item_id))
+			if entry.get("category", "") == cat:
+				cat_lines.append("  %s ×%d" % [entry.get("name", item_id), int(items[item_id])])
+		if not cat_lines.is_empty():
+			lines.append("【%s】" % cats[cat])
+			lines.append_array(cat_lines)
 	inventory_label.text = "\n".join(lines)
+	_refresh_hotbar()
+
+func _build_hotbar() -> void:
+	_hotbar_label = Label.new()
+	_hotbar_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hotbar_label.position = Vector2(-320, -64)
+	_hotbar_label.size = Vector2(640, 30)
+	_hotbar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hotbar_label.add_theme_font_size_override("font_size", 19)
+	_hotbar_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_hotbar_label.add_theme_constant_override("shadow_offset_x", 2)
+	_hotbar_label.add_theme_constant_override("shadow_offset_y", 2)
+	$Root.add_child(_hotbar_label)
+	_refresh_hotbar()
+
+func _refresh_hotbar() -> void:
+	if _hotbar_label == null:
+		return
+	var parts: Array[String] = []
+	for i in range(HOTBAR.size()):
+		var entry := DataRegistry.get_entry("items", HOTBAR[i])
+		parts.append("[%d] %s×%d" % [i + 1, entry.get("name", HOTBAR[i]), Inventory.count(HOTBAR[i])])
+	_hotbar_label.text = "  ".join(parts)
+
+func _use_hotbar(index: int) -> void:
+	var item_id: String = HOTBAR[index]
+	if Inventory.count(item_id) <= 0:
+		EventBus.toast_requested.emit("快捷栏 %d 没有物品" % (index + 1))
+		return
+	var entry := DataRegistry.get_entry("items", item_id)
+	if entry.get("category", "") == "quest":
+		EventBus.toast_requested.emit("任务物品不能使用/丢弃")
+		return
+	Inventory.remove_item(item_id, 1)
+	for stat_name in entry.get("effects", {}):
+		GameState.change_stat(String(stat_name), int(entry["effects"][stat_name]))
+	EventBus.toast_requested.emit("使用了%s" % entry.get("name", item_id))
+	_refresh_hotbar()
+
+func _build_cooking_panel() -> void:
+	_cook_panel = PanelContainer.new()
+	_cook_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_cook_panel.position = Vector2(-240, -200)
+	_cook_panel.size = Vector2(480, 400)
+	_cook_panel.visible = false
+	$Root.add_child(_cook_panel)
+
+func open_cooking() -> void:
+	for child in _cook_panel.get_children():
+		child.queue_free()
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	_cook_panel.add_child(vbox)
+	var title := Label.new()
+	title.text = "灶台烹饪（点配方制作，Esc/再按E关闭）"
+	title.add_theme_font_size_override("font_size", 24)
+	vbox.add_child(title)
+	for recipe_id in ["grilled_fish", "vegetable_soup", "bamboo_shoot_soup"]:
+		var recipe := DataRegistry.get_entry("recipes_cooking", recipe_id)
+		var needs: Array[String] = []
+		var can := true
+		for ing in recipe.get("ingredients", []):
+			var have := Inventory.count(String(ing["item_id"]))
+			var need := int(ing["amount"])
+			var iname: String = DataRegistry.get_entry("items", String(ing["item_id"])).get("name", ing["item_id"])
+			needs.append("%s %d/%d" % [iname, have, need])
+			if have < need:
+				can = false
+		var btn := Button.new()
+		btn.text = "%s（%s）%s" % [recipe.get("name", recipe_id), " + ".join(needs), "" if can else "  材料不足"]
+		btn.disabled = not can
+		btn.custom_minimum_size = Vector2(0, 52)
+		btn.add_theme_font_size_override("font_size", 22)
+		var rid: String = recipe_id
+		btn.pressed.connect(func() -> void: _cook_recipe(rid))
+		vbox.add_child(btn)
+	var close := Button.new()
+	close.text = "离开灶台"
+	close.pressed.connect(func() -> void: _cook_panel.visible = false)
+	vbox.add_child(close)
+	_cook_panel.visible = true
+	_cook_panel.scale = Vector2(0.92, 0.92)
+	create_tween().tween_property(_cook_panel, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _cook_recipe(recipe_id: String) -> void:
+	var recipe := DataRegistry.get_entry("recipes_cooking", recipe_id)
+	for ing in recipe.get("ingredients", []):
+		Inventory.remove_item(String(ing["item_id"]), int(ing["amount"]))
+	Inventory.add_item(String(recipe["result_item_id"]), int(recipe.get("result_amount", 1)))
+	EventBus.toast_requested.emit("做好了%s（快捷栏按数字键吃）" % recipe.get("name", recipe_id))
+	_refresh_hotbar()
+	open_cooking()

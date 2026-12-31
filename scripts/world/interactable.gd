@@ -45,9 +45,19 @@ func _spend_stamina(cost: int) -> bool:
 	GameState.change_stat("stamina", -cost)
 	return true
 
+const DAILY_LIMITS := {"water": 6, "vegetable": 4, "bamboo_chop": 3, "wood_gather": 4, "stone_gather": 4, "fish": 4}
+
 func _gather(cost: int, item_id: String, amount: int, verb: String) -> void:
+	# 每日刷新：普通采集点按天限次，跨日自动恢复；任务点(one_shot)不走此规则
+	var limit := int(DAILY_LIMITS.get(action, 99))
+	var key := "gather_%s_day%d" % [action, TimeSystem.day]
+	var used := int(GameState.variables.get(key, 0))
+	if used >= limit:
+		EventBus.toast_requested.emit("这里今天采得差不多了，明天再来（采集点每日刷新）")
+		return
 	if not _spend_stamina(cost):
 		return
+	GameState.variables[key] = used + 1
 	Inventory.add_item(item_id, amount)
 	var item := DataRegistry.get_entry("items", item_id)
 	EventBus.toast_requested.emit("%s，获得 %s ×%d" % [verb, item.get("name", item_id), amount])
@@ -62,6 +72,7 @@ func _run_action() -> void:
 					GameState.set_flag("bed_repaired")
 					_refresh_repair_visuals()
 					EventBus.toast_requested.emit("床铺修好了！再交互就能睡觉")
+					QuestManager.advance_quest("CH01_MAIN")
 				else:
 					EventBus.toast_requested.emit("床铺破了：修缮需要木材×2 + 竹子×2（先去收集）")
 				return
@@ -79,7 +90,11 @@ func _run_action() -> void:
 		"fish":
 			_gather(5, "qingxi_fish", 1, "钓到一条鱼")
 		"cook":
-			if Inventory.count("qingxi_fish") >= 1:
+			EventBus.toast_requested.emit("打开烹饪：选择配方制作")
+			get_tree().call_group("hud", "open_cooking")
+			if false:
+				pass
+			elif Inventory.count("qingxi_fish") >= 1:
 				if not _spend_stamina(3):
 					return
 				Inventory.remove_item("qingxi_fish", 1)
@@ -105,7 +120,8 @@ func _run_action() -> void:
 				Inventory.remove_item("bamboo", 3)
 				GameState.set_flag("roof_repaired")
 				_refresh_repair_visuals()
-				EventBus.toast_requested.emit("屋顶修缮完成！")
+				EventBus.toast_requested.emit("屋顶修缮完成！新瓦面亮起来了")
+				QuestManager.advance_quest("CH01_MAIN")
 			else:
 				EventBus.toast_requested.emit("修屋顶需要木材×5 + 竹子×3（现有木材×%d 竹子×%d）" % [Inventory.count("wood"), Inventory.count("bamboo")])
 		"waterwheel":
@@ -122,7 +138,10 @@ func _run_action() -> void:
 func _refresh_repair_visuals() -> void:
 	var patch := get_tree().get_first_node_in_group("roof_patch") as Polygon2D
 	if patch != null:
-		patch.color = Color("#a67c52") if GameState.has_flag("roof_repaired") else Color("#69a85c")
+		patch.color = Color(0, 0, 0, 0)
+	var roof := get_tree().get_first_node_in_group("roof_visual") as Polygon2D
+	if roof != null:
+		roof.color = Color(0.45, 0.32, 0.22, 0.95) if GameState.has_flag("roof_repaired") else Color(0.3, 0.22, 0.16, 0.55)
 	var blanket := get_tree().get_first_node_in_group("bed_blanket") as Polygon2D
 	if blanket != null:
 		blanket.color = Color("#c94f3d") if GameState.has_flag("bed_repaired") else Color("#b5654d")

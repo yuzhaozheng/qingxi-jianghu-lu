@@ -16,8 +16,63 @@ func _ready() -> void:
 	add_child(ground)
 	_build_world.call_deferred()
 
+const ZONES := {
+	"生活区": Rect2(-800, -300, 560, 620),
+	"农耕区": Rect2(360, -340, 440, 420),
+	"生产区": Rect2(-420, 80, 620, 360),
+	"谷口": Rect2(-320, 380, 640, 160),
+	"修炼区": Rect2(-760, -540, 420, 260),
+	"镇灵碑区": Rect2(-260, -540, 520, 240),
+}
+
+func _build_tilemap_zones(world: Node) -> void:
+	# TileMapLayer 地面分区层：32px 瓦片，按区域铺不同色调（正式瓦片图集替换点）
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0.10))
+	var tex := ImageTexture.create_from_image(img)
+	var tile_set := TileSet.new()
+	tile_set.tile_size = Vector2i(32, 32)
+	var src := TileSetAtlasSource.new()
+	src.texture = tex
+	src.texture_region_size = Vector2i(32, 32)
+	src.create_tile(Vector2i(0, 0))
+	tile_set.add_source(src, 0)
+	var layer := TileMapLayer.new()
+	layer.tile_set = tile_set
+	layer.z_index = -90
+	var tints := [Color(1, 0.9, 0.7), Color(0.7, 1, 0.7), Color(1, 0.8, 0.6), Color(0.8, 0.9, 1), Color(0.85, 0.8, 1), Color(0.75, 0.95, 1)]
+	var zi := 0
+	for zone_name in ZONES:
+		var rect: Rect2 = ZONES[zone_name]
+		for tx in range(int(rect.position.x / 32), int(rect.end.x / 32)):
+			for ty in range(int(rect.position.y / 32), int(rect.end.y / 32)):
+				layer.set_cell(Vector2i(tx, ty), 0, Vector2i(0, 0))
+		var label := Label.new()
+		label.text = zone_name
+		label.position = rect.position + Vector2(14, 10)
+		label.add_theme_font_size_override("font_size", 20)
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+		label.z_index = -89
+		world.add_child(label)
+		zi += 1
+	world.add_child(layer)
+
+func _build_facades(world: Node) -> void:
+	# Y 排序遮挡层：树冠/屋顶前檐作为独立精灵，玩家走到其后会被遮住
+	# 树冠遮挡待正式分层素材，暂不放色块
+	# 屋顶修缮视觉：修好后显示新瓦面，未修显示破洞
+	var roof := Polygon2D.new()
+	roof.name = "RoofVisual"
+	roof.position = Vector2(-520, -60)
+	roof.polygon = PackedVector2Array([Vector2(-150, -118), Vector2(0, -198), Vector2(150, -118), Vector2(110, -104), Vector2(-110, -104)])
+	roof.color = Color(0.45, 0.32, 0.22, 0.95) if GameState.has_flag("roof_repaired") else Color(0.3, 0.22, 0.16, 0.55)
+	roof.add_to_group("roof_visual")
+	world.add_child(roof)
+
 func _build_world() -> void:
 	var world := get_parent()
+	_build_tilemap_zones(world)
+	_build_facades(world)
 	_build_boundaries(world)
 	_build_house(world)
 	_build_stele(world)

@@ -184,8 +184,19 @@ func _update_placeholder_facing() -> void:
 	elif moving:
 		key = "walk_down"
 	body.texture = _sprites[key]
-	_bob += 0.25 if moving else 0.0
-	body.position.y = -20.0 - (absf(sin(_bob)) * 3.0 if moving else 0.0)
+	# 动作补帧：单帧精灵用 8 相位程序化补间（起伏/挤压拉伸/左右倾/呼吸）
+	if moving:
+		_bob += 0.32
+		var phase := sin(_bob)
+		body.position.y = -20.0 - absf(phase) * 4.5
+		body.scale = Vector2(0.22 * (1.0 + phase * 0.045), 0.22 * (1.0 - phase * 0.055))
+		body.rotation = phase * 0.045
+	else:
+		_bob += 0.045 # 待机呼吸
+		var breath := sin(_bob)
+		body.position.y = -20.0 - breath * 1.2
+		body.scale = Vector2(0.22 * (1.0 + breath * 0.012), 0.22 * (1.0 + breath * 0.02))
+		body.rotation = lerpf(body.rotation, 0.0, 0.2)
 
 func _eat() -> void:
 	for food_id in ["grilled_fish", "vegetable_soup"]:

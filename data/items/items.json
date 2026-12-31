@@ -65,6 +65,32 @@
         "satiety": 25,
         "mood": 5
       }
+    },
+    "herb_qingxin": {
+      "name": "清心草",
+      "category": "herb",
+      "quest_reserved": true,
+      "description": "三味药之一，任务预留"
+    },
+    "herb_chiyan": {
+      "name": "赤焰花",
+      "category": "herb",
+      "quest_reserved": true,
+      "description": "三味药之一，任务预留"
+    },
+    "herb_xuanbing": {
+      "name": "玄冰叶",
+      "category": "herb",
+      "quest_reserved": true,
+      "description": "三味药之一，任务预留"
+    },
+    "bamboo_shoot_soup": {
+      "name": "竹笋清汤",
+      "category": "food",
+      "effects": {
+        "satiety": 20,
+        "mood": 8
+      }
     }
   }
 }
