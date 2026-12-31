@@ -36,8 +36,9 @@ func on_prologue_finished() -> void:
 	else:
 		go_to(Stage.CHAPTER_TITLE)
 
-func on_character_created(gender: String, player_name: String) -> void:
+func on_character_created(gender: String, player_name: String, appearance: String = "qingyi") -> void:
 	GameState.player_gender = gender
+	GameState.player_appearance = appearance
 	GameState.player_name = player_name
 	GameState.world_state["spawn_at_broken_house"] = true
 	go_to(Stage.IN_GAME)

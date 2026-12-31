@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "roof_repaired": {
+      "sleep_recovery_mul": 1.5
+    },
+    "bed_repaired": {
+      "unlock_sleep": true
+    },
+    "campfire": {
+      "night_light_radius": 220
+    }
+  }
+}

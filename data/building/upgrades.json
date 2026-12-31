@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "broken_house_roof": {
+      "next": "tile_roof",
+      "cost": {
+        "wood": 8,
+        "stone": 6
+      }
+    },
+    "stove": {
+      "next": "kitchen",
+      "cost": {
+        "stone": 10,
+        "wood": 6
+      }
+    },
+    "fence": {
+      "next": "wooden_wall",
+      "cost": {
+        "wood": 6,
+        "bamboo": 4
+      }
+    }
+  }
+}

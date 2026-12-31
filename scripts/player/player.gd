@@ -14,6 +14,10 @@ var _prompt_text: String = ""
 func _ready() -> void:
 	add_to_group("player")
 	name_label.text = GameState.player_name
+	match GameState.player_appearance:
+		"suyi": body.modulate = Color(1.08, 1.05, 0.95)
+		"hongyi": body.modulate = Color(1.12, 0.82, 0.8)
+		_: body.modulate = Color.WHITE
 
 func _physics_process(_delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")

@@ -17,6 +17,9 @@ TABLES = {
     "enemies": ROOT / "data/enemies/enemies.json",
     "bosses": ROOT / "data/bosses/bosses.json",
     "buildings": ROOT / "data/buildings/buildings.json",
+    "building_placement": ROOT / "data/building/placement_rules.json",
+    "building_upgrades": ROOT / "data/building/upgrades.json",
+    "building_effects": ROOT / "data/building/effects.json",
 }
 
 
@@ -39,8 +42,37 @@ def main() -> int:
             if missing:
                 raise ValueError(f"{table_name}/{recipe_id}: unknown items {missing}")
     for quest_id, quest in tables["quests"].items():
-        if not quest.get("steps"):
-            raise ValueError(f"quests/{quest_id}: missing steps")
+        steps = quest.get("steps") or []
+        if len(steps) != 12:
+            raise ValueError(f"quests/{quest_id}: expected 12 steps, got {len(steps)}")
+        seen = set()
+        for step in steps:
+            sid = step.get("id")
+            if not sid or sid in seen:
+                raise ValueError(f"quests/{quest_id}: duplicate/missing step id {sid}")
+            pre = step.get("prerequisite")
+            if pre and pre not in seen:
+                raise ValueError(f"quests/{quest_id}/{sid}: prerequisite {pre} not earlier step")
+            rewards = step.get("rewards", {})
+            for item_id in rewards.get("items", {}):
+                if item_id not in item_ids:
+                    raise ValueError(f"quests/{quest_id}/{sid}: unknown reward item {item_id}")
+            if rewards.get("building") and rewards["building"] not in tables["buildings"]:
+                raise ValueError(f"quests/{quest_id}/{sid}: unknown building {rewards['building']}")
+            for enemy_id in rewards.get("enemies", []):
+                if enemy_id not in tables["enemies"]:
+                    raise ValueError(f"quests/{quest_id}/{sid}: unknown enemy {enemy_id}")
+            if rewards.get("boss") and rewards["boss"] not in tables["bosses"]:
+                raise ValueError(f"quests/{quest_id}/{sid}: unknown boss {rewards['boss']}")
+            seen.add(sid)
+    if len(tables["buildings"]) != 7:
+        raise ValueError(f"buildings: expected 7, got {len(tables['buildings'])}")
+    for up_id, up in tables["building_upgrades"].items():
+        if up_id not in tables["buildings"]:
+            raise ValueError(f"building_upgrades/{up_id}: unknown building")
+        missing = [k for k in up.get("cost", {}) if k not in item_ids]
+        if missing:
+            raise ValueError(f"building_upgrades/{up_id}: unknown cost items {missing}")
     for table_name in ("enemies", "bosses"):
         for entry_id, entry in tables[table_name].items():
             missing = [d["item_id"] for d in entry.get("drops", []) if d["item_id"] not in item_ids]

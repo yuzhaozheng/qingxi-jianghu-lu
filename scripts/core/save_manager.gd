@@ -44,7 +44,7 @@ func load_game(slot: int = 1) -> bool:
 		if not gs.has("player_gender"): gs["player_gender"] = "male"
 		if not gs.has("buildings"): gs["buildings"] = {}
 		if not gs.has("companions"): gs["companions"] = {"atang": {"joined": false, "affection": 0, "assignment": ""}}
-		if not gs.has("combat"): gs["combat"] = {"defeated_bosses": [], "unlocked_skills": ["combo_1"], "realm_tier": 1}
+		if not gs.has("combat"): gs["combat"] = {"defeated_bosses": [], "unlocked_skills": ["combo_1"], "realm_tier": 1, "night_watch_choice": "", "talisman_choice": ""}
 		data["game_state"] = gs
 	GameState.apply_save_data(data.get("game_state", {}))
 	TimeSystem.apply_save_data(data.get("time", {}))

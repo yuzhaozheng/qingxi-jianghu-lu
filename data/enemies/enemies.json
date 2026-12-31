@@ -35,7 +35,7 @@
       "sprite": "assets/sprites/enemies/demon_wolf.png"
     },
     "bandit": {
-      "name": "山贼喽啰",
+      "name": "山贼短刀兵",
       "hp": 90,
       "attack": 15,
       "speed": 85,
@@ -50,6 +50,42 @@
         }
       ],
       "sprite": "assets/sprites/enemies/bandit.png"
+    },
+    "bandit_archer": {
+      "name": "弓箭兵",
+      "hp": 65,
+      "attack": 12,
+      "speed": 80,
+      "poise": 40,
+      "aggro_range": 420,
+      "attack_range": 340,
+      "windup": 0.8,
+      "ranged": true,
+      "drops": [
+        {
+          "item_id": "wood",
+          "chance": 0.3
+        }
+      ],
+      "sprite": "assets/sprites/enemies/bandit_archer.png"
+    },
+    "bandit_shield": {
+      "name": "举盾兵",
+      "hp": 150,
+      "attack": 11,
+      "speed": 65,
+      "poise": 140,
+      "aggro_range": 260,
+      "attack_range": 60,
+      "windup": 0.6,
+      "shield": true,
+      "drops": [
+        {
+          "item_id": "stone",
+          "chance": 0.4
+        }
+      ],
+      "sprite": "assets/sprites/enemies/bandit_shield.png"
     }
   }
 }

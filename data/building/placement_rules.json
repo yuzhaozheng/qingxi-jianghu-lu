@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "qingxi_valley": {
+      "grid": 32,
+      "allowed_categories": [
+        "repair",
+        "facility",
+        "defense",
+        "production"
+      ],
+      "forbidden_zones": [
+        "stream",
+        "stele_platform",
+        "gate_path"
+      ]
+    }
+  }
+}

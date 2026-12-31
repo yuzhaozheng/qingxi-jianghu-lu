@@ -3,6 +3,8 @@ extends Control
 
 const GAME_SCENE := "res://scenes/main.tscn"
 var _gender := "male"
+var _appearance := "qingyi"
+var _appearance_btns := {}
 var _name_edit: LineEdit
 var _male_btn: Button
 var _female_btn: Button
@@ -18,11 +20,11 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.modulate = Color(0.55, 0.55, 0.6)
+	bg.modulate = Color(0.12, 0.12, 0.14) # 黑场标题
 	add_child(bg)
 	# 第一章标题
 	var title := Label.new()
-	title.text = "第一章\n青溪初醒"
+	title.text = "第一章 · 青溪初醒"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_color_override("font_color", Color(0.97, 0.93, 0.82))
@@ -58,6 +60,7 @@ func _ready() -> void:
 	var tween := create_tween()
 	tween.tween_interval(2.6)
 	tween.tween_property(title, "modulate:a", 0.0, 0.8)
+	tween.parallel().tween_property(_bg, "modulate", Color(0.55, 0.55, 0.6), 0.8)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.8)
 	tween.tween_callback(func() -> void: GameFlow.stage = GameFlow.Stage.CHARACTER_CREATION)
 
@@ -104,6 +107,16 @@ func _build_panel() -> PanelContainer:
 	_name_edit.max_length = 8
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_edit.add_theme_font_size_override("font_size", 26)
+	var app_row := HBoxContainer.new()
+	app_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	app_row.add_theme_constant_override("separation", 16)
+	for pair in [["qingyi", "青衣"], ["suyi", "素衣"], ["hongyi", "红衣"]]:
+		var key: String = pair[0]
+		var btn := _choice_button(pair[1], func() -> void: _set_appearance(key))
+		btn.custom_minimum_size = Vector2(110, 44)
+		_appearance_btns[key] = btn
+		app_row.add_child(btn)
+	vbox.add_child(app_row)
 	vbox.add_child(_name_edit)
 	var start := _choice_button("睁开眼", _start_game)
 	start.custom_minimum_size = Vector2(0, 56)
@@ -125,9 +138,18 @@ func _set_gender(gender: String) -> void:
 	_male_btn.modulate = Color(1.15, 1.05, 0.8) if gender == "male" else Color(0.75, 0.75, 0.75)
 	_female_btn.modulate = Color(1.15, 1.05, 0.8) if gender == "female" else Color(0.75, 0.75, 0.75)
 
+func _set_appearance(key: String) -> void:
+	_appearance = key
+	for k in _appearance_btns:
+		_appearance_btns[k].modulate = Color(1.15, 1.05, 0.8) if k == key else Color(0.75, 0.75, 0.75)
+	match key:
+		"suyi": _preview.modulate = Color(1.08, 1.05, 0.95)
+		"hongyi": _preview.modulate = Color(1.12, 0.82, 0.8)
+		_: _preview.modulate = Color.WHITE
+
 func _start_game() -> void:
 	var entered := _name_edit.text.strip_edges()
-	GameFlow.on_character_created(_gender, entered if entered != "" else "无名客")
+	GameFlow.on_character_created(_gender, entered if entered != "" else "无名客", _appearance)
 
 func _process(delta: float) -> void:
 	_time += delta

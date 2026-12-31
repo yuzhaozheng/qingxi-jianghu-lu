@@ -3,34 +3,108 @@
     "CH01_MAIN": {
       "title": "青溪初醒",
       "chapter": 1,
+      "weapon_line": "single_sword",
       "steps": [
         {
           "id": "CH01_01_WAKE",
-          "objective": "在破屋中醒来，查看青玉"
+          "objective": "在破屋中醒来，查看青玉",
+          "prerequisite": null,
+          "rewards": {}
         },
         {
           "id": "CH01_02_GATHER",
-          "objective": "采集野草药与木材"
+          "objective": "采集野草药与木材",
+          "prerequisite": "CH01_01_WAKE",
+          "rewards": {
+            "items": {
+              "wild_herb": 1
+            }
+          }
         },
         {
           "id": "CH01_03_COOK",
-          "objective": "在临时灶台做一顿饭"
+          "objective": "在临时灶台做一顿饭",
+          "prerequisite": "CH01_02_GATHER",
+          "rewards": {
+            "building": "stove"
+          }
         },
         {
-          "id": "CH01_04_REPAIR",
-          "objective": "修缮破屋屋顶"
+          "id": "CH01_04_REPAIR_ROOF",
+          "objective": "修缮破屋屋顶",
+          "prerequisite": "CH01_03_COOK",
+          "rewards": {
+            "building": "broken_house_roof"
+          }
         },
         {
-          "id": "CH01_05_ATANG_MEET",
-          "objective": "前往谷口竹林"
+          "id": "CH01_05_REPAIR_BED",
+          "objective": "修好床铺，睡一觉",
+          "prerequisite": "CH01_04_REPAIR_ROOF",
+          "rewards": {
+            "building": "bed"
+          }
         },
         {
-          "id": "CH01_06_NIGHT_DEFENSE",
-          "objective": "守住谷口，击退山贼"
+          "id": "CH01_06_MEET_ATANG",
+          "objective": "在药田遇见阿棠",
+          "prerequisite": "CH01_05_REPAIR_BED",
+          "rewards": {}
         },
         {
-          "id": "CH01_07_MANOR",
-          "objective": "为山庄取名，迎接清晨"
+          "id": "CH01_07_STELE",
+          "objective": "查看镇灵碑异变",
+          "prerequisite": "CH01_06_MEET_ATANG",
+          "rewards": {}
+        },
+        {
+          "id": "CH01_08_WOLVES",
+          "objective": "击退妖化野狼",
+          "prerequisite": "CH01_07_STELE",
+          "rewards": {
+            "enemies": [
+              "demon_wolf"
+            ]
+          }
+        },
+        {
+          "id": "CH01_09_ALPHA_WOLF",
+          "objective": "击败妖化头狼",
+          "prerequisite": "CH01_08_WOLVES",
+          "rewards": {
+            "boss": "alpha_demon_wolf"
+          }
+        },
+        {
+          "id": "CH01_10_PREPARE",
+          "objective": "布置栅栏与油灯，准备守夜",
+          "prerequisite": "CH01_09_ALPHA_WOLF",
+          "rewards": {
+            "building": "fence"
+          }
+        },
+        {
+          "id": "CH01_11_NIGHT_DEFENSE",
+          "objective": "守住谷口，击退山贼并击败罗三刀",
+          "prerequisite": "CH01_10_PREPARE",
+          "rewards": {
+            "boss": "luo_sandao",
+            "enemies": [
+              "bandit",
+              "bandit_archer",
+              "bandit_shield"
+            ]
+          }
+        },
+        {
+          "id": "CH01_12_MANOR",
+          "objective": "为山庄取名，迎接清晨",
+          "prerequisite": "CH01_11_NIGHT_DEFENSE",
+          "rewards": {
+            "items": {
+              "spirit_pill": 1
+            }
+          }
         }
       ]
     }

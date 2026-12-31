@@ -4,6 +4,7 @@ extends Node
 
 var player_name: String = "无名客"
 var player_gender: String = "male"
+var player_appearance: String = "qingyi" # qingyi/suyi/hongyi 配色
 var manor_name: String = "青溪山庄"
 var stats: Dictionary = {
 	"hp": 100,
@@ -28,7 +29,7 @@ var relationships: Dictionary = {}
 ## 存档 v2 预留：建筑 / 伙伴 / 战斗状态
 var buildings: Dictionary = {}
 var companions: Dictionary = {"atang": {"joined": false, "affection": 0, "assignment": ""}}
-var combat: Dictionary = {"defeated_bosses": [], "unlocked_skills": ["combo_1"], "realm_tier": 1}
+var combat: Dictionary = {"defeated_bosses": [], "unlocked_skills": ["combo_1"], "realm_tier": 1, "night_watch_choice": "", "talisman_choice": ""}
 var world_state: Dictionary = {
 	"current_region": "qingxi_valley",
 	"manor_reputation": 0,
@@ -71,6 +72,7 @@ func to_save_data() -> Dictionary:
 		"relationships": relationships.duplicate(true),
 		"world_state": world_state.duplicate(true),
 		"player_gender": player_gender,
+		"player_appearance": player_appearance,
 		"buildings": buildings.duplicate(true),
 		"companions": companions.duplicate(true),
 		"combat": combat.duplicate(true),
@@ -86,6 +88,7 @@ func apply_save_data(data: Dictionary) -> void:
 	relationships = data.get("relationships", {}).duplicate(true)
 	world_state = data.get("world_state", world_state).duplicate(true)
 	player_gender = String(data.get("player_gender", "male"))
+	player_appearance = String(data.get("player_appearance", "qingyi"))
 	buildings = data.get("buildings", {}).duplicate(true)
 	companions = data.get("companions", companions).duplicate(true)
 	combat = data.get("combat", combat).duplicate(true)

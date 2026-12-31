@@ -1,0 +1,69 @@
+{
+  "entries": {
+    "broken_house_roof": {
+      "name": "破屋屋顶",
+      "category": "repair",
+      "cost": {
+        "wood": 5,
+        "bamboo": 3
+      },
+      "flag": "roof_repaired",
+      "effect": "睡觉恢复提升"
+    },
+    "bed": {
+      "name": "床铺",
+      "category": "repair",
+      "cost": {
+        "wood": 2,
+        "bamboo": 2
+      },
+      "flag": "bed_repaired",
+      "effect": "解锁睡觉"
+    },
+    "stove": {
+      "name": "临时灶台",
+      "category": "facility",
+      "cost": {
+        "stone": 4,
+        "wood": 2
+      },
+      "effect": "烹饪烤鱼/野菜汤"
+    },
+    "fence": {
+      "name": "陷阱栅栏",
+      "category": "defense",
+      "cost": {
+        "wood": 3,
+        "bamboo": 2
+      },
+      "hp": 80,
+      "effect": "阻挡/伤害敌人"
+    },
+    "oil_lamp": {
+      "name": "油灯",
+      "category": "defense",
+      "cost": {
+        "wood": 1,
+        "stone": 1
+      },
+      "effect": "点燃范围火焰"
+    },
+    "herb_field": {
+      "name": "药田",
+      "category": "production",
+      "cost": {
+        "wood": 4
+      },
+      "effect": "种植草药"
+    },
+    "campfire": {
+      "name": "篝火",
+      "category": "facility",
+      "cost": {
+        "wood": 3,
+        "stone": 2
+      },
+      "effect": "夜间照明/守夜"
+    }
+  }
+}

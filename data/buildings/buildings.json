@@ -55,6 +55,15 @@
         "wood": 4
       },
       "effect": "种植草药"
+    },
+    "campfire": {
+      "name": "篝火",
+      "category": "facility",
+      "cost": {
+        "wood": 3,
+        "stone": 2
+      },
+      "effect": "夜间照明/守夜"
     }
   }
 }
