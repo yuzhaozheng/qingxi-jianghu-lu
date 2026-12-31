@@ -81,7 +81,12 @@ func _plaque(text: String) -> Button:
 	b.add_theme_stylebox_override("hover", hover)
 	b.add_theme_stylebox_override("pressed", hover)
 	b.add_theme_stylebox_override("disabled", normal)
-	b.mouse_entered.connect(func() -> void: _play_sfx("ui_hover"))
+	b.pivot_offset = Vector2(150, 28)
+	b.mouse_entered.connect(func() -> void:
+		_play_sfx("ui_hover")
+		create_tween().tween_property(b, "scale", Vector2(1.06, 1.06), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	b.mouse_exited.connect(func() -> void:
+		create_tween().tween_property(b, "scale", Vector2.ONE, 0.14))
 	return b
 
 func _build_menu() -> void:
