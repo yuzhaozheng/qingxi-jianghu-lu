@@ -1,0 +1,81 @@
+name: Deploy Web Debug Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot-bin
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-4.8-stable-linux-web
+
+      - name: Download Godot and export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot-bin templates-download
+          cd templates-download
+          curl -L --fail -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          curl -L --fail -o templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          unzip -q godot.zip -d ../godot-bin
+          chmod +x ../godot-bin/Godot_v4.8-stable_linux.x86_64
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -q templates.tpz -d templates
+          cp -r templates/templates/* ~/.local/share/godot/export_templates/4.8.stable/
+
+      - name: Validate data
+        run: python3 tools/validate_data.py
+
+      - name: Export Web debug build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          ./godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --import --quit
+          ./godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Web" build/web/index.html
+          touch build/web/.nojekyll
+          ls -lh build/web
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
