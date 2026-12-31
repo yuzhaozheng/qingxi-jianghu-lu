@@ -1,0 +1,19 @@
+{
+  "entries": {
+    "grilled_fish": {
+      "name": "烤鱼",
+      "ingredients": [
+        {
+          "item_id": "qingxi_fish",
+          "amount": 1
+        },
+        {
+          "item_id": "wild_herb",
+          "amount": 1
+        }
+      ],
+      "result_item_id": "grilled_fish",
+      "result_amount": 1
+    }
+  }
+}

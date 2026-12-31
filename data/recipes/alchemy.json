@@ -1,0 +1,15 @@
+{
+  "entries": {
+    "spirit_pill": {
+      "name": "回气丹",
+      "ingredients": [
+        {
+          "item_id": "wild_herb",
+          "amount": 3
+        }
+      ],
+      "result_item_id": "spirit_pill",
+      "result_amount": 1
+    }
+  }
+}

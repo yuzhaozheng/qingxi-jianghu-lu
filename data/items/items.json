@@ -1,0 +1,46 @@
+{
+  "entries": {
+    "wild_herb": {
+      "name": "野草药",
+      "category": "material",
+      "description": "青溪谷常见的草药，可入药。"
+    },
+    "qingxi_fish": {
+      "name": "青溪鱼",
+      "category": "ingredient",
+      "description": "溪中鲜鱼，适合烤制。"
+    },
+    "grilled_fish": {
+      "name": "烤鱼",
+      "category": "food",
+      "description": "恢复饱食与心境。",
+      "effects": {
+        "satiety": 35,
+        "mood": 5
+      }
+    },
+    "wood": {
+      "name": "木材",
+      "category": "material",
+      "description": "修缮与建造的基础材料。"
+    },
+    "stone": {
+      "name": "石料",
+      "category": "material",
+      "description": "建造与锻造材料。"
+    },
+    "spirit_pill": {
+      "name": "回气丹",
+      "category": "medicine",
+      "description": "恢复内力。",
+      "effects": {
+        "inner_power": 25
+      }
+    },
+    "white_jade_buckle": {
+      "name": "白色玉扣",
+      "category": "quest",
+      "description": "罗三刀身上掉落的线索。"
+    }
+  }
+}

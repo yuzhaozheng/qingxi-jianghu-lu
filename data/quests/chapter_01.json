@@ -1,0 +1,38 @@
+{
+  "entries": {
+    "CH01_MAIN": {
+      "title": "青溪初醒",
+      "chapter": 1,
+      "steps": [
+        {
+          "id": "CH01_01_WAKE",
+          "objective": "在破屋中醒来，查看青玉"
+        },
+        {
+          "id": "CH01_02_GATHER",
+          "objective": "采集野草药与木材"
+        },
+        {
+          "id": "CH01_03_COOK",
+          "objective": "在临时灶台做一顿饭"
+        },
+        {
+          "id": "CH01_04_REPAIR",
+          "objective": "修缮破屋屋顶"
+        },
+        {
+          "id": "CH01_05_ATANG_MEET",
+          "objective": "前往谷口竹林"
+        },
+        {
+          "id": "CH01_06_NIGHT_DEFENSE",
+          "objective": "守住谷口，击退山贼"
+        },
+        {
+          "id": "CH01_07_MANOR",
+          "objective": "为山庄取名，迎接清晨"
+        }
+      ]
+    }
+  }
+}

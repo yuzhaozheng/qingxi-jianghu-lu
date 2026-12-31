@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "atang": {
+      "name": "阿棠",
+      "role": "药师",
+      "schedule": [
+        {
+          "hour": 7,
+          "location": "herb_field",
+          "action": "gather"
+        },
+        {
+          "hour": 12,
+          "location": "kitchen",
+          "action": "cook"
+        },
+        {
+          "hour": 19,
+          "location": "manor",
+          "action": "rest"
+        }
+      ]
+    },
+    "shen_guzhou": {
+      "name": "沈孤舟",
+      "role": "剑客",
+      "schedule": [
+        {
+          "hour": 7,
+          "location": "valley_gate",
+          "action": "train"
+        },
+        {
+          "hour": 19,
+          "location": "manor",
+          "action": "drink"
+        }
+      ]
+    }
+  }
+}

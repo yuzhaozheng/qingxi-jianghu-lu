@@ -1,0 +1,88 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/qingxi_valley.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/characters/atang.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="6"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+
+[node name="QingxiValley" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="HouseLabel" type="Label" parent="."]
+offset_left = -450.0
+offset_top = -190.0
+offset_right = -270.0
+offset_bottom = -160.0
+theme_override_font_sizes/font_size = 22
+text = "破屋"
+horizontal_alignment = 1
+
+[node name="HerbLabel" type="Label" parent="."]
+offset_left = 300.0
+offset_top = -230.0
+offset_right = 520.0
+offset_bottom = -200.0
+theme_override_font_sizes/font_size = 22
+text = "药田"
+horizontal_alignment = 1
+
+[node name="SteleLabel" type="Label" parent="."]
+offset_left = -90.0
+offset_top = -430.0
+offset_right = 90.0
+offset_bottom = -400.0
+theme_override_font_sizes/font_size = 22
+text = "镇灵碑"
+horizontal_alignment = 1
+
+[node name="GateLabel" type="Label" parent="."]
+offset_left = -90.0
+offset_top = 430.0
+offset_right = 90.0
+offset_bottom = 460.0
+theme_override_font_sizes/font_size = 22
+text = "谷口竹林"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(-300, 40)
+
+[node name="Atang" parent="." instance=ExtResource("4")]
+position = Vector2(360, -80)
+
+[node name="HerbPatch" type="Area2D" parent="."]
+position = Vector2(330, -150)
+script = ExtResource("6")
+display_name = "野草药"
+item_id = "wild_herb"
+item_amount = 3
+one_shot = true
+
+[node name="HerbVisual" type="Polygon2D" parent="HerbPatch"]
+polygon = PackedVector2Array(-18, 12, -6, -18, 0, 4, 8, -22, 18, 12)
+color = Color(0.18, 0.62, 0.34, 1)
+
+[node name="SpiritStele" type="Area2D" parent="."]
+position = Vector2(0, -310)
+script = ExtResource("6")
+display_name = "镇灵碑"
+dialogue_id = "STELE_HINT"
+
+[node name="WoodPile" type="Area2D" parent="."]
+position = Vector2(-180, 150)
+script = ExtResource("6")
+display_name = "木材堆"
+item_id = "wood"
+item_amount = 5
+one_shot = true
+
+[node name="WoodVisual" type="Polygon2D" parent="WoodPile"]
+polygon = PackedVector2Array(-34, 14, -28, -8, 30, -8, 36, 14)
+color = Color(0.48, 0.3, 0.18, 1)
+
+[node name="HUD" parent="." instance=ExtResource("5")]
