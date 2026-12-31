@@ -25,15 +25,23 @@
 qingxi-jianghu/
 ├── project.godot
 ├── scenes/            # 场景：谷、镇、秘境、建筑室内、UI
-│   ├── valley/  town/  dungeon/  ui/
+│   ├── valley/  town/  dungeon/  battles/  ui/
 ├── scripts/
 │   ├── autoload/      # 全局管理器：GameState/Time/Inventory/Quest/Save/Audio
-│   ├── player/  npc/  enemy/  companion/
-│   ├── systems/       # 建造/耕种/烹饪/锻造/炼丹/客人/灵潮
+│   ├── player/  npc/  enemy/  companion/  boss/
+│   ├── systems/       # 建造/耕种/烹饪/锻造/炼丹/武学/秘境/客人/灵潮
 │   └── data/          # 数据加载与校验
 ├── data/              # 数据表（JSON/CSV，策划可改不碰代码）
-│   ├── items.json  recipes.json  crops.json
-│   ├── npcs.json   quests.json   guests.json  dialogues.json
+│   ├── items/items.json
+│   ├── recipes/cooking.json  alchemy.json
+│   ├── crops/crops.json
+│   ├── quests/chapter_01.json  main/  side/  bounties/  trials/
+│   ├── dialogues/chapter_01.json
+│   ├── npcs/npcs.json  guests/guests.json
+│   ├── martial_arts/techniques.json  manuals.json  schools.json
+│   ├── forging/materials.json  recipes.json  blueprints.json  equipment.json  enhancements.json
+│   ├── dungeons/dungeons.json  rooms.json  encounter_tables.json  drop_tables.json
+│   └── bosses/bosses.json  arenas.json  boss_phases.json  drop_tables.json
 ├── assets/
 │   ├── sprites/  tilesets/  ui/  audio/
 └── tools/             # Python 小工具：数据校验、素材切图、数值模拟
@@ -41,7 +49,7 @@ qingxi-jianghu/
 
 关键设计决定：
 
-1. **数据驱动**：物品、配方、作物、NPC 作息、委托、客人、对话全部进数据表。加内容 = 加数据行，不改代码。这是沙盒游戏能持续扩内容的前提。
+1. **数据驱动**：物品、配方、任务、武学招式、心法、蓝图、装备、秘境房间、Boss 阶段、独立战场、掉落表、NPC 作息与对话全部进数据表。加内容 = 加数据行，不改代码。这是沙盒游戏能持续扩内容的前提。
 2. **管理器 + 信号总线**：时间、背包、任务、存档各自独立，靠信号通信，避免一个巨型脚本。
 3. **NPC 状态机**：作息表驱动（时段→地点→动作），天气与事件可覆盖。伙伴派活、客人投宿都是同一套状态机的不同配置。
 4. **地图分块加载**：青溪谷、青石镇、秘境是独立场景，传送门切换；秘境程序生成用随机房间拼接。
@@ -71,10 +79,10 @@ React 的位置：游戏官网、下载页、运营后台（看数据、配活�
 |---|---|---|
 | 第 0 步 | Godot 工程骨架：移动、碰撞、相机、昼夜、存档 | 角色能在空谷里走、睡觉存档 |
 | 第 1 步 | 青溪谷：采集、耕种、烹饪、建造网格 | 完成一天经营循环 |
-| 第 2 步 | 战斗：普攻三段、绝技、闪避、野兽/山贼 AI | 夜里守谷一波 |
+| 第 2 步 | 战斗与武学：普攻三段、绝技、闪避、人/黄阶招式、心法槽、野兽/山贼 AI、独立 Boss 战场框架 | 夜里守谷并击败罗三刀 |
 | 第 3 步 | 阿棠+沈孤舟：作息、派活、随行、对话送礼 | 伙伴系统跑通 |
-| 第 4 步 | 青石镇：店铺、委托板、镖局、破庙事件 | 出谷—赶集—回谷循环 |
-| 第 5 步 | 废弃矿洞秘境 + 灵潮夜 + 第一章剧情 | P0 完整可玩，找人试玩 |
+| 第 4 步 | 青石镇：店铺、任务板、锻造、镖局、破庙事件 | 出谷—赶集—锻造—回谷循环 |
+| 第 5 步 | 废弃矿洞重复秘境 + 掉落保底 + 灵潮夜 + 第一章剧情 | P0 完整可玩，找人试玩 |
 | 之后 | 按 P1 扩竹海/雪岭/黄沙与白小满唐小锤，P2 天门终章 | 每扩一区先过试玩反馈 |
 
 每一步都导出 Windows 版实机验证；Web 版只在里程碑时导出给朋友试玩（注意浏览器跨域隔离响应头要求）。

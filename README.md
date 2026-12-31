@@ -25,7 +25,11 @@ Web 调试版由 GitHub Actions 自动导出并发布到 GitHub Pages：<https:/
 ## 文档
 
 - [世界观与主线](docs/world-and-story-v1.md)
+- [序章静态动画脚本](docs/prologue-script-v1.md)
 - [玩法设计](docs/gameplay-design-v1.md)
+- [任务推进、成长与招式功法](docs/progression-martial-arts-v1.md)
+- [锻造与秘境刷图](docs/forging-dungeon-design-v1.md)
+- [Boss 与独立战斗场景](docs/boss-and-battle-arena-design-v1.md)
 - [角色与地图](docs/characters-and-map-design-v1.md)
 - [人物、场景与交互图谱](docs/characters-scenes-interactions-atlas-v1.md)
 - [第一章剧情脚本](docs/chapter-01-script-v1.md)
