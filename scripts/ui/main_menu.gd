@@ -93,7 +93,7 @@ func _build_menu() -> void:
 		["新的江湖", _on_new_game],
 		["继续游戏", _on_continue],
 		["读取存档", func() -> void: _toggle(_save_panel)],
-		["回顾序章", func() -> void: _prologue_layer.visible = true],
+		["回顾序章", _on_replay_prologue],
 		["设置", func() -> void: _toggle(_settings_panel)],
 		["退出江湖", func() -> void: get_tree().quit()],
 	]
@@ -231,7 +231,13 @@ func _toggle(panel: PanelContainer) -> void:
 
 func _on_new_game() -> void:
 	_play_sfx("ui_confirm")
-	get_tree().change_scene_to_file(GAME_SCENE)
+	GameState.world_state["prologue_replay"] = false
+	get_tree().change_scene_to_file("res://scenes/ui/prologue.tscn")
+
+func _on_replay_prologue() -> void:
+	_play_sfx("ui_confirm")
+	GameState.world_state["prologue_replay"] = true
+	get_tree().change_scene_to_file("res://scenes/ui/prologue.tscn")
 
 func _on_continue() -> void:
 	_on_load_slot(1)
